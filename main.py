@@ -47,24 +47,18 @@ def biggest_move_difference(moves1: dict, moves2: dict):
             moves[move] = amount
     return [max(moves.items(), key=lambda x: abs(x[1])), moves, mismatch_moves]
 
-def print_failed_fen(moves: List):
-    board = chess.Board()
-
-    for idx, move in enumerate(moves):
-        if idx == len(moves) - 1:
-            break
-        board.push(chess.Move.from_uci(move))
-
-    print(f"FEN: {board.fen()}")
+def print_failed_fen(FEN: str, moves: List):
+    print(f"FEN: {FEN}")
 
 def search_move_differences(stockfish: Engine, custom_engine: Engine, FEN: str, max_depth: int) -> bool:
     moves = []
     success = True
+    board = chess.Board(FEN)
 
     for depth in range(max_depth, 0, -1):
         print(f"{break_line}\n")
 
-        print(f"Depth: {depth} | FEN: {FEN}\n")
+        print(f"Depth: {depth} | FEN: {board.fen()}\n")
 
         stockfish.load_position(FEN, moves)
         custom_engine.load_position(FEN, moves)
@@ -80,6 +74,7 @@ def search_move_differences(stockfish: Engine, custom_engine: Engine, FEN: str, 
         print_move_diff(moves=diff_moves, mismatch_moves=mismatch_moves)
 
         moves.append(big_move[0]) 
+        board.push(chess.Move.from_uci(big_move[0]))
 
         print(f"\n{break_line}\n")
 
@@ -96,7 +91,7 @@ def search_move_differences(stockfish: Engine, custom_engine: Engine, FEN: str, 
             break           
     
     if success is False:
-        print_failed_fen(moves)
+        print_failed_fen(board.fen(), moves)
         print(f"Moves: {' '.join(moves)}")
 
     return success      
